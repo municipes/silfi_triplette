@@ -15,7 +15,7 @@ class TripletteCommands extends DrushCommands {
   /**
    * The Triplette manager service.
    *
-   * @var \Drupal\TripletteCommands\TripletteImport
+   * @var \Drupal\silfi_triplette\TripletteImport
    */
   protected $tripletteImport;
 

@@ -2,7 +2,10 @@
 
 namespace Drupal\silfi_triplette;
 
+use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
+use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Logger\LoggerChannelTrait;
@@ -80,6 +83,7 @@ class TripletteImport {
    */
   public function createTripletteArray(array $data) {
     $data = isset($data['content']) ? $data['content'] : $data;
+    $triplette = [];
     foreach ($data as $tripletta) {
       $triplette[$tripletta['ente']][$tripletta['macrostruttura']][$tripletta['id']]  = [
         'value' => $tripletta['servizio'],
@@ -171,7 +175,7 @@ class TripletteImport {
    * @return Term
    * @throws \Exception
    */
-  private function checkOrCreateTerm(string $name, string $description = null, int $parent = 0, int $id = null) : Term {
+  private function checkOrCreateTerm(string $name, ?string $description = NULL, int $parent = 0, ?int $id = NULL) : Term {
     $term = NULL;
 
     // Caso speciale per termini di primo livello (parent=0)
@@ -444,7 +448,7 @@ class TripletteImport {
    * @param int $parent_term
    * @return Term
    */
-  private function createTerm(string $termName, string $description = NULL, int $parent_term = 0, int $id = NULL) : Term {
+  private function createTerm(string $termName, ?string $description = NULL, int $parent_term = 0, ?int $id = NULL) : Term {
     $term = Term::create([
       'name' => $termName,
       'description' => $description,
@@ -469,7 +473,7 @@ class TripletteImport {
    * @param int $parent
    * @return Term
    */
-  private function updateTerm(Term $term, string $termName, string $description = NULL, int $parent = 0, int $id = NULL) : Term {
+  private function updateTerm(Term $term, string $termName, ?string $description = NULL, int $parent = 0, ?int $id = NULL) : Term {
     $term->setName($termName);
     if ($description) {
       $term->setDescription($description);
@@ -502,7 +506,7 @@ class TripletteImport {
    */
   private function unpublishTerm(Term $term) {
     $this->tripletteCount['unpublish'][] = $term->getName() . ' (' . $term->id() . ')';
-    $term->setPublished(FALSE);
+    $term->setUnpublished();
     $term->save();
   }
 

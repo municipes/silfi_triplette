@@ -7,8 +7,7 @@ use Drupal\Core\Utility\Error;
 use Drupal\Core\Url;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use GuzzleHttp\ClientInterface;
-use Guzzle\Exception\TransferException;
-use Guzzle\Exception\RequestException;
+use GuzzleHttp\Exception\GuzzleException;
 
 /**
  * Triplette client for Json data.
@@ -93,8 +92,9 @@ class TripletteJsonData  {
         ]
       ]);
     }
-    catch (TransferException $e) {
-      Error::logException('silfi_triplette', $e->getMessage());
+    catch (GuzzleException $e) {
+      Error::logException(\Drupal::logger('silfi_triplette'), $e);
+      return [];
     }
 
     if ($request->getStatusCode() != 200) {
